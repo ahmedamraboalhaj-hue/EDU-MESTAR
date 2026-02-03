@@ -1,0 +1,11 @@
+{
+  "name": "edumaster-erp",
+  "version": "1.0.0",
+  "description": "EduMaster ERP System for Private Tutoring",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx -y serve ."
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
