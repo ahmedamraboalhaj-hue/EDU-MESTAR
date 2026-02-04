@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduMaster Pro | نظام إدارة الدروس</title>
+    <title>الأمين في اللغة العربية | نظام إدارة الدروس</title>
     <style>
         .search-results-dropdown {
             position: absolute;
@@ -73,26 +73,43 @@
     <!-- Splash Screen (Ultra Royal Lux) -->
     <div id="splash-screen" class="splash-overlay">
         <div class="splash-content">
-            <div class="splash-background" style="background-image: url('royal_edu_splash_1770146598773.png')"></div>
+            <div class="splash-background"
+                style="background-image: url('assets/splash_bg.png'); background-size: cover; background-repeat: no-repeat; background-position: center;">
+            </div>
             <div class="splash-glass">
-                <div class="splash-logo">
-                    <i class="fas fa-graduation-cap"></i>
+                <div class="splash-logo" style="margin-bottom: 2.5rem; position: relative; z-index: 2;">
+                    <img src="assets/luxury_logo.png" alt="Al-Amin Logo"
+                        style="width: 180px; height: 180px; border-radius: 50%; box-shadow: 0 0 50px rgba(251, 191, 36, 0.4); border: 3px solid var(--royal-gold);">
                 </div>
-                <h1 class="splash-title">EDUMASTER PRO</h1>
-                <p class="splash-subtitle">المنصة الملكية لإدارة التعليم المتطور</p>
-                <div class="splash-loader">
-                    <div class="loader-bar"></div>
+                <h1 class="splash-title">الأمين</h1>
+                <p class="splash-subtitle">في اللغة العربية</p>
+
+                <div id="password-auth-area" style="margin-top: 2rem;">
+                    <div class="form-group" style="position: relative; max-width: 300px; margin: 0 auto 1.5rem;">
+                        <input type="password" id="app-password-input" class="form-input"
+                            style="text-align: center; font-size: 2rem; letter-spacing: 8px; height: 65px; background: rgba(255,255,255,0.05); color: #fff; border: 2px solid var(--royal-gold); border-radius: 20px; box-shadow: 0 0 20px rgba(251, 191, 36, 0.2);"
+                            placeholder="••••" maxlength="4">
+                    </div>
+                    <button class="btn btn-primary" onclick="verifyAppPassword()"
+                        style="width: 100%; max-width: 300px; height: 55px; font-size: 1.1rem; border-radius: 15px; border: 1px solid rgba(255,255,255,0.2);">
+                        فتح النظام الآمن <i class="fas fa-key"></i>
+                    </button>
                 </div>
-                <p class="splash-welcome">مرحباً بك، أيها المعلم.. جاري تحضير مملكتك</p>
+
+                <div id="loader-area" style="display: none; margin-top: 2rem;">
+                    <div class="splash-loader">
+                        <div class="loader-bar"></div>
+                    </div>
+                    <p class="splash-welcome">مرحباً بك، أيها المعلم.. جاري تحضير مملكتك</p>
+                </div>
             </div>
         </div>
     </div>
-
     <div class="sidebar-overlay" onclick="toggleMobileSidebar()" id="sidebar-overlay"></div>
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
         <div class="logo">
-            <i class="fas fa-graduation-cap"></i> EDUMASTER
+            <i class="fas fa-book-open"></i> الأمين
         </div>
         <div id="current-grade-badge"
             style="text-align: center; margin-bottom: 1.5rem; padding: 0.5rem; background: var(--bg-light); border-radius: 10px; font-weight: 700; color: var(--primary);">
@@ -221,16 +238,30 @@
                 </button>
                 <div class="header-text">
                     <h1 id="page-title">مرحباً، أيها المعلم! 👋</h1>
-                    <p style="color: var(--text-muted); margin-top: 0.5rem; font-size: 0.9rem;">إليك ملخص ما يحدث اليوم
+                    <p style="color: var(--text-muted); margin-top: 0.5rem; font-size: 0.9rem;">إليك ملخص ما يحدث
+                        اليوم
                         في دروسك.</p>
                 </div>
             </div>
-            <div class="user-profile">
-                <div id="grade-label"
-                    style="margin-left: 1rem; font-weight: 700; color: var(--primary); padding: 0.3rem 0.8rem; background: rgba(79, 70, 229, 0.1); border-radius: 50px;">
-                    ... الدراسية</div>
-                <div class="avatar">M</div>
-                <span style="font-weight: 600;">المدير العام</span>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <!-- Zoom Controls -->
+                <div class="zoom-controls">
+                    <button onclick="changeAppZoom(-0.1)" class="btn-zoom" title="تصغير"><i
+                            class="fas fa-search-minus"></i></button>
+                    <span id="zoom-value" style="font-weight: 700; min-width: 40px; text-align: center;">100%</span>
+                    <button onclick="changeAppZoom(0.1)" class="btn-zoom" title="تكبير"><i
+                            class="fas fa-search-plus"></i></button>
+                    <button onclick="resetAppZoom()" class="btn-zoom" style="margin-right: 5px;" title="إعادة ضبط"><i
+                            class="fas fa-sync-alt"></i></button>
+                </div>
+
+                <div class="user-profile">
+                    <div id="grade-label"
+                        style="margin-left: 1rem; font-weight: 700; color: var(--primary); padding: 0.3rem 0.8rem; background: rgba(79, 70, 229, 0.1); border-radius: 50px;">
+                        ... الدراسية</div>
+                    <div class="avatar">M</div>
+                    <span style="font-weight: 600;">المدير العام</span>
+                </div>
             </div>
         </header>
 
@@ -319,7 +350,8 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
                 <!-- Left: Presence for today -->
                 <div class="data-table-container">
-                    <h3 style="margin-bottom: 1rem;"><i class="fas fa-user-check" style="color:var(--accent)"></i> طلاب
+                    <h3 style="margin-bottom: 1rem;"><i class="fas fa-user-check" style="color:var(--accent)"></i>
+                        طلاب
                         جلسة التحضير الحالية</h3>
                     <table>
                         <thead>
@@ -337,7 +369,8 @@
 
                 <!-- Right: Absence for today -->
                 <div class="data-table-container">
-                    <h3 style="margin-bottom: 1rem;"><i class="fas fa-user-times" style="color:var(--danger)"></i> كشف
+                    <h3 style="margin-bottom: 1rem;"><i class="fas fa-user-times" style="color:var(--danger)"></i>
+                        كشف
                         طلاب الغياب (اليوم)</h3>
                     <table>
                         <thead>
@@ -387,7 +420,8 @@
 
             <!-- Risk List -->
             <div class="data-table-container" style="margin-bottom: 2rem; border-right: 5px solid var(--danger);">
-                <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-user-ninja"></i> طلاب تحت المراقبة (Risk Management)
+                <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-user-ninja"></i> طلاب تحت المراقبة (Risk
+                    Management)
                 </h3>
                 <div id="ai-risk-list">
                     <!-- List of students with high risk populated via JS -->
@@ -411,7 +445,8 @@
         <!-- Hall of Fame Section -->
         <section id="fame-section" style="display:none;" class="fade-in">
             <div class="fame-header" style="text-align: center; margin-bottom: 4rem;">
-                <h1 style="font-size: 3.5rem; color: #ffd700; text-shadow: 0 0 20px rgba(255,215,0,0.5);">قاعة المشاهير
+                <h1 style="font-size: 3.5rem; color: #ffd700; text-shadow: 0 0 20px rgba(255,215,0,0.5);">قاعة
+                    المشاهير
                     (Hall of Fame) 🏆</h1>
                 <p style="color: var(--text-muted); font-size: 1.2rem;">نحتفل بأبطالنا المتميزين كل شهر</p>
             </div>
@@ -493,7 +528,8 @@
                             <button class="btn btn-primary" style="padding: 0.5rem 1rem;"
                                 onclick="processManualEntry('grading')">اختيار</button>
                         </div>
-                        <div id="grading-manual-results" class="search-results-dropdown" style="display: none;"></div>
+                        <div id="grading-manual-results" class="search-results-dropdown" style="display: none;">
+                        </div>
 
                         <!-- Dedicated Barcode Mode for Hardware Devices -->
                         <div
@@ -513,14 +549,16 @@
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
                         <div style="flex: 1;">
-                            <label style="font-weight: 700; margin-bottom: 0.5rem; display: block;">1. الامتحان:</label>
+                            <label style="font-weight: 700; margin-bottom: 0.5rem; display: block;">1.
+                                الامتحان:</label>
                             <select id="fast-exam-select" class="form-input" style="height: 50px;"
                                 onchange="updateFastExamMax()">
                                 <option value="">-- اختر الامتحان --</option>
                             </select>
                         </div>
                         <div style="flex: 1;">
-                            <label style="font-weight: 700; margin-bottom: 0.5rem; display: block;">2. المجموعة:</label>
+                            <label style="font-weight: 700; margin-bottom: 0.5rem; display: block;">2.
+                                المجموعة:</label>
                             <select id="fast-group-select" class="form-input" style="height: 50px;">
                                 <option value="">-- اختر المجموعة --</option>
                             </select>
@@ -538,7 +576,8 @@
                         <!-- Camera view -->
                     </div>
 
-                    <p style="margin-top: 1rem; color: var(--text-muted); font-size: 0.9rem;">وجه باركود الطالب الموجود
+                    <p style="margin-top: 1rem; color: var(--text-muted); font-size: 0.9rem;">وجه باركود الطالب
+                        الموجود
                         على ورقة الإجابة نحو الكاميرا</p>
                 </div>
 
@@ -722,7 +761,8 @@
                     </div>
 
                     <div class="card" style="background: white; padding: 1rem;">
-                        <h4 style="margin-top: 0; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px;">آخر المسجلين
+                        <h4 style="margin-top: 0; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px;">آخر
+                            المسجلين
                             (اليوم)</h4>
                         <div id="active-group-recent-activity" style="max-height: 400px; overflow-y: auto;">
                             <!-- Activity list -->
@@ -751,7 +791,8 @@
                         <i class="fas fa-barcode"></i> مسح سريع
                     </button>
 
-                    <select id="filter-group" class="form-input" style="display: none;" onchange="renderStudents()">
+                    <select id="filter-group" class="form-input" style="max-width: 200px; margin-bottom: 0;"
+                        onchange="renderStudents()">
                         <option value="all">كل المجموعات</option>
                     </select>
 
@@ -805,7 +846,8 @@
 
                 <div class="card" style="max-width: 650px; margin: 0 auto; text-align: center; padding: 3rem;">
                     <h3 style="margin-bottom: 1rem; font-size: 1.5rem;">الماسح والقارئ الذكي ⚡</h3>
-                    <p style="color: var(--text-muted); margin-bottom: 2rem;">وجه رمز الاستجابة السريع (QR) الخاص للطالب
+                    <p style="color: var(--text-muted); margin-bottom: 2rem;">وجه رمز الاستجابة السريع (QR) الخاص
+                        للطالب
                         للكاميرا</p>
 
                     <!-- Session Controls -->
@@ -835,7 +877,8 @@
 
                     <div
                         style="margin-top: 2rem; padding: 1.5rem; background: var(--bg-light); border-radius: 20px; position: relative;">
-                        <h4 style="margin-bottom: 1rem;"><i class="fas fa-keyboard"></i> إدخال يدوي (عند تعطل القارئ)
+                        <h4 style="margin-bottom: 1rem;"><i class="fas fa-keyboard"></i> إدخال يدوي (عند تعطل
+                            القارئ)
                         </h4>
                         <div style="display: flex; gap: 0.5rem;">
                             <input type="text" id="manual-student-entry"
@@ -907,7 +950,8 @@
                     style="display: block; margin-top: 1rem; max-width: 800px; margin-left: auto; margin-right: auto;">
                     <div
                         style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                        <h3><i class="fas fa-user-check" style="color:var(--accent)"></i> طلاب جلسة التشفير الحالية</h3>
+                        <h3><i class="fas fa-user-check" style="color:var(--accent)"></i> طلاب جلسة التشفير الحالية
+                        </h3>
                         <div style="display: flex; gap: 10px; align-items: center;">
                             <button class="btn btn-primary" style="background: var(--accent); padding: 0.5rem 1rem;"
                                 onclick="printSessionAttendance()">
@@ -971,7 +1015,8 @@
                 <div class="card" style="margin-bottom: 2rem;">
                     <div style="display: flex; gap: 1.5rem; align-items: flex-end; flex-wrap: wrap;">
                         <div style="flex: 1; min-width: 200px;">
-                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 700;">اختر اليوم:</label>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 700;">اختر
+                                اليوم:</label>
                             <input type="date" id="history-date-picker" class="form-input" style="margin-bottom: 0;"
                                 onchange="renderHistoryByDate()">
                         </div>
@@ -1124,8 +1169,8 @@
                         <input type="text" id="manual-finance-entry" placeholder="ابحث باسم الطالب أو الكود..."
                             class="form-input" style="flex: 1; margin-bottom: 0;"
                             oninput="searchManualStudent(this.value, 'finance')">
-                        <button class="btn btn-primary" style="background: var(--accent);"
-                            onclick="processManualEntry('finance')">تسجيل دفع الطالب</button>
+                        <button class="btn btn-payment" onclick="processManualEntry('finance')">تسجيل دفع
+                            الطالب</button>
                     </div>
                     <div id="finance-manual-results" class="search-results-dropdown" style="display: none;">
                     </div>
@@ -1134,7 +1179,8 @@
                 <div id="monthly-tables"
                     style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
                     <div>
-                        <h4 style="margin-bottom: 1rem; color: var(--accent);"><i class="fas fa-check-circle"></i> طلاب
+                        <h4 style="margin-bottom: 1rem; color: var(--accent);"><i class="fas fa-check-circle"></i>
+                            طلاب
                             تم الدفع</h4>
                         <div
                             style="max-height: 300px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;">
@@ -1144,7 +1190,8 @@
                         </div>
                     </div>
                     <div>
-                        <h4 style="margin-bottom: 1rem; color: var(--danger);"><i class="fas fa-times-circle"></i> طلاب
+                        <h4 style="margin-bottom: 1rem; color: var(--danger);"><i class="fas fa-times-circle"></i>
+                            طلاب
                             لم يتم الدفع</h4>
                         <div
                             style="max-height: 300px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;">
@@ -1205,7 +1252,8 @@
                         <label>تأكيد الدفع</label>
                         <textarea id="tpl-payment" class="form-input" style="height: 100px;"></textarea>
                     </div>
-                    <button class="btn btn-primary" style="width: 100%;" onclick="saveTemplates()">حفظ القوالب</button>
+                    <button class="btn btn-primary" style="width: 100%;" onclick="saveTemplates()">حفظ
+                        القوالب</button>
                     <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 1rem;">
                         استخدم [[name]] لاسم الطالب و [[points]] للنقاط
                     </p>
@@ -1237,7 +1285,8 @@
                     </select>
                     <input type="text" id="batch-text" placeholder="اكتب الرسالة الجماعية هنا..." class="form-input"
                         style="flex: 3;">
-                    <button class="btn btn-primary" style="flex: 1;" onclick="addToQueueBatch()">إضافة للطابور</button>
+                    <button class="btn btn-primary" style="flex: 1;" onclick="addToQueueBatch()">إضافة
+                        للطابور</button>
                 </div>
             </div>
         </section>
@@ -1252,7 +1301,8 @@
                 <!-- Print by Group -->
                 <div class="card">
                     <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-users"></i> طباعة للمجموعة كاملة</h3>
-                    <p style="color:var(--text-muted); margin-bottom: 1.5rem;">اطبع كافة أكواد الطلاب في مجموعة معينة
+                    <p style="color:var(--text-muted); margin-bottom: 1.5rem;">اطبع كافة أكواد الطلاب في مجموعة
+                        معينة
                         (10 طلاب في الصفحة)</p>
                     <div style="display: flex; gap: 1rem;">
                         <select id="idcard-group-select" class="form-input" style="flex: 2; margin-bottom:0;">
@@ -1268,7 +1318,8 @@
                 <!-- Print for Single Student -->
                 <div class="card">
                     <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-user"></i> طباعة لطالب محدد</h3>
-                    <p style="color:var(--text-muted); margin-bottom: 1.5rem;">اختر طالباً واحداً لطباعة بطاقة تعريفية
+                    <p style="color:var(--text-muted); margin-bottom: 1.5rem;">اختر طالباً واحداً لطباعة بطاقة
+                        تعريفية
                         خاصة به</p>
                     <div style="display: flex; gap: 1rem;">
                         <select id="idcard-student-select" class="form-input" style="flex: 2; margin-bottom:0;">
@@ -1286,7 +1337,8 @@
                 style="margin-top: 2rem; border: 1px dashed var(--border); background: rgba(255,255,255,0.3);">
                 <div style="display: flex; align-items: center; gap: 1rem; color: var(--text-muted);">
                     <i class="fas fa-info-circle" style="font-size: 1.5rem; color: var(--primary);"></i>
-                    <p>سيتم توليد البطاقات بتنسيق احترافي جاهز للقص، كل صفحة تحتوى على 10 بطاقات مرتبة لسهولة الاستخدام.
+                    <p>سيتم توليد البطاقات بتنسيق احترافي جاهز للقص، كل صفحة تحتوى على 10 بطاقات مرتبة لسهولة
+                        الاستخدام.
                     </p>
                 </div>
             </div>
@@ -1295,7 +1347,8 @@
         <!-- Hall of Fame Section -->
         <section id="hall-section" style="display:none;" class="fade-in">
             <div style="text-align: center; margin-bottom: 3rem;">
-                <h1 style="font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem;">🏆 لوحة الشرف والتميز 🏆</h1>
+                <h1 style="font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem;">🏆 لوحة الشرف والتميز 🏆
+                </h1>
                 <p style="color: var(--text-muted); font-size: 1.1rem;">تحية تقدير لأبطالنا المتفوقين لهذا الشهر</p>
             </div>
 
@@ -1330,7 +1383,8 @@
             <div style="text-align: center; margin-bottom: 3rem;">
                 <h1 style="font-size: 2.5rem; color: var(--vibrant-orange); margin-bottom: 1rem;">📜 بوابـة استخراج
                     الشهـادات 📜</h1>
-                <p style="color: var(--text-muted); font-size: 1.1rem;">يمكنك إصدار شهادة تقدير لأي طالب بضغطة زر</p>
+                <p style="color: var(--text-muted); font-size: 1.1rem;">يمكنك إصدار شهادة تقدير لأي طالب بضغطة زر
+                </p>
             </div>
 
             <div class="card"
@@ -1349,7 +1403,8 @@
                         onclick="sendCongratulationWA()">
                         <i class="fab fa-whatsapp"></i> تهنئة الطالب / ولي الأمر (رسالة واتساب)
                     </button>
-                    <p style="color:var(--text-muted); font-size: 0.9rem;">سيتم إرسال رسالة تهنئة لولي الأمر بنجاح وتفوق
+                    <p style="color:var(--text-muted); font-size: 0.9rem;">سيتم إرسال رسالة تهنئة لولي الأمر بنجاح
+                        وتفوق
                         ابنه</p>
                 </div>
             </div>
@@ -1361,20 +1416,41 @@
             <div class="stats-grid">
                 <div class="card">
                     <div class="card-title">تصدير البيانات</div>
-                    <p style="margin: 1rem 0; color: var(--text-muted);">حفظ نسخة احتياطية من كافة البيانات على جهازك.
+                    <p style="margin: 1rem 0; color: var(--text-muted);">حفظ نسخة احتياطية من كافة البيانات على
+                        جهازك.
                     </p>
                     <button class="btn btn-primary" onclick="exportData()">
                         <i class="fas fa-file-download"></i> تصدير (JSON)
                     </button>
                 </div>
-                <div class="card ai-card" style="border: 2px solid var(--accent);">
-                    <div class="card-title">المزامنة مع ملفات المشروع (data.js)</div>
+                <div class="card ai-card"
+                    style="border: 2px solid var(--accent); background: rgba(16, 185, 129, 0.05);">
+                    <div class="card-title">المزامنة مع ملفات المشروع (data.js) <i class="fas fa-link"></i></div>
                     <p style="margin: 1rem 0; color: var(--text-muted);">هذا الخيار يضمن بقاء البيانات داخل مجلد
-                        البرنامج للأبد حتى لو قمت بمسح المتصفح.</p>
+                        البرنامج للأبد. استخدمه قبل إغلاق البرنامج.</p>
                     <button class="btn btn-primary" onclick="syncToPermanentFile()"
                         style="background: var(--accent); width: 100%;">
-                        <i class="fas fa-microchip"></i> تحديث قاعدة البيانات (Local JS Sync)
+                        <i class="fas fa-microchip"></i> نسخ الكود للمزامنة
                     </button>
+                    <button class="btn" onclick="prepareHandoverDownload()"
+                        style="width: 100%; margin-top: 10px; background: #fff; border: 1px solid var(--border);">
+                        <i class="fas fa-file-export"></i> تحميل ملف (data.js) جاهز للبيع
+                    </button>
+                </div>
+                <!-- Portable Handover Card -->
+                <div class="card"
+                    style="border: 2px solid var(--warning); grid-column: span 1; background: rgba(245, 158, 11, 0.05);">
+                    <div class="card-title" style="color: var(--warning);">دليل نقل/بيع البرنامج 📦</div>
+                    <p style="margin: 1rem 0; font-size: 0.85rem; line-height: 1.5;">
+                        لنقل البرنامج لمدرس آخر على فلاشة:
+                        <br>1️⃣ تأكد من الضغط على "تحميل ملف data.js جاهز للبيع".
+                        <br>2️⃣ استبدل ملف <b>data.js</b> الموجود في المجلد بالملف الذي حملته.
+                        <br>3️⃣ انقل المجلد بالكامل للفلاشة.
+                    </p>
+                    <div
+                        style="font-size: 0.75rem; color: var(--text-muted); background: white; padding: 10px; border-radius: 8px;">
+                        <i class="fas fa-info-circle"></i> البرنامج مصمم ليعمل بدون إنترنت تماماً.
+                    </div>
                 </div>
             </div>
         </section>
@@ -1414,7 +1490,8 @@
                     style="margin-top: 5px; font-size: 0.85rem; max-height: 100px; overflow-y: auto;"></div>
             </div>
             <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
-                <button class="btn btn-primary" style="flex: 2;" onclick="handleStudentSubmit()">حفظ البيانات</button>
+                <button class="btn btn-primary" style="flex: 2;" onclick="handleStudentSubmit()">حفظ
+                    البيانات</button>
                 <button class="btn" style="flex: 1; background: var(--bg-light);"
                     onclick="toggleModal('student-modal', false)">إلغاء</button>
             </div>
@@ -1482,7 +1559,8 @@
                 </div>
                 <div class="card" style="padding: 1rem; border-right: 4px solid var(--danger);">
                     <div class="card-title">الغياب (امتحانات)</div>
-                    <div class="card-value" id="prof-exams-missed" style="font-size: 1.3rem; color: var(--danger);">0
+                    <div class="card-value" id="prof-exams-missed" style="font-size: 1.3rem; color: var(--danger);">
+                        0
                     </div>
                     <small style="color:var(--text-muted)">امتحانات فائتة</small>
                 </div>
@@ -1492,7 +1570,8 @@
                 </div>
                 <div class="card" style="padding: 1rem;">
                     <div class="card-title">إجمالي النقاط</div>
-                    <div class="card-value" id="prof-points" style="font-size: 1.3rem; color: var(--primary);">0</div>
+                    <div class="card-value" id="prof-points" style="font-size: 1.3rem; color: var(--primary);">0
+                    </div>
                 </div>
             </div>
 
@@ -1790,7 +1869,8 @@
                         <svg id="barcode-canvas" style="max-width: 100%; height: auto;"></svg>
                     </div>
 
-                    <p style="margin-top: 1rem; font-weight: 800; letter-spacing: 2px;" id="print-code-text">EDU-000000
+                    <p style="margin-top: 1rem; font-weight: 800; letter-spacing: 2px;" id="print-code-text">
+                        EDU-000000
                     </p>
                 </div>
             </div>
@@ -1824,86 +1904,118 @@
 
     <!-- Portal Mode Overlay -->
     <div id="portal-overlay"
-        style="display:none; position: fixed; inset: 0; background: #fff; z-index: 10000; direction: rtl; overflow-y: auto;">
+        style="display:none; position: fixed; inset: 0; background: #fff; z-index: 1500; direction: rtl; overflow-y: auto;">
         <button onclick="exitPortalMode()"
             style="position: absolute; top: 1.5rem; left: 2rem; padding: 1rem; border: none; background: #f1f5f9; border-radius: 50%; width: 50px; height: 50px; cursor: pointer; z-index: 10;">
             <i class="fas fa-times"></i>
         </button>
 
-        <div class="portal-layout" style="display: grid; grid-template-columns: 1fr 1fr; height: 100vh; gap: 0;">
-            <!-- Left Side: Scanner & Last Result -->
-            <div class="portal-scanner-side"
-                style="padding: 2rem; border-left: 2px solid #f1f5f9; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f8fafc;">
-                <div id="portal-setup-view" style="text-align: center; width: 100%; max-width: 500px;">
-                    <div style="font-size: 5rem; margin-bottom: 1.5rem;">👥</div>
-                    <h2 style="font-size: 2rem; color: var(--primary); margin-bottom: 1rem;">اختر المجموعة الحالية</h2>
-                    <p style="color: var(--text-muted); margin-bottom: 2rem;">يرجى تحديد المجموعة التي ستبدأ جلستها الآن
-                    </p>
-
-                    <select id="portal-group-select" class="form-input"
-                        style="height: 60px; font-size: 1.2rem; border: 2px solid var(--primary); border-radius: 16px; margin-bottom: 2rem;">
-                        <!-- Groups will be loaded here -->
-                    </select>
-
-                    <button class="btn btn-primary" onclick="startPortalSession()"
-                        style="width: 100%; height: 60px; font-size: 1.3rem; border-radius: 16px; box-shadow: 0 10px 20px rgba(79, 70, 229, 0.2);">
-                        ابدأ تسجيل الحضور <i class="fas fa-arrow-left"></i>
-                    </button>
-                </div>
-
-                <div id="portal-active-view"
-                    style="display: none; width: 100%; flex-direction: column; align-items: center;">
-                    <div style="margin-bottom: 2rem; text-align: center;">
-                        <span id="active-group-label"
-                            style="background: var(--primary); color: white; padding: 0.4rem 1.2rem; border-radius: 50px; font-size: 0.9rem; font-weight: 700;">المجموعة
-                            الحالية</span>
-                        <h1 style="font-size: 2.5rem; color: var(--primary); margin-top: 1rem; margin-bottom: 0.5rem;">
-                            بوابة الحضور الذكي 🤖</h1>
-                        <p style="font-size: 1.1rem; color: var(--text-muted);">وجه الباركود نحو الكاميرا لتسجيل حضورك
-                        </p>
-                    </div>
-
-                    <div id="portal-reader"
-                        style="width: 100%; max-width: 450px; border-radius: 24px; overflow: hidden; border: 6px solid var(--primary); box-shadow: 0 20px 50px rgba(79, 70, 229, 0.15);">
-                    </div>
-
-                    <div id="portal-result" style="margin-top: 2rem; width: 100%; max-width: 450px; min-height: 200px;">
-                        <!-- Result will be injected here via JS -->
-                        <div id="portal-default-wait"
-                            style="height: 100%; display: flex; align-items: center; justify-content: center; border: 2px dashed #cbd5e1; border-radius: 20px; color: #94a3b8;">
-                            <p>في انتظار المسح...</p>
+        <div class="portal-layout" id="portal-main-layout"
+            style="display: flex; flex-direction: column; min-height: 100vh; background: #f8fafc;">
+            <!-- Setup View (Full Width) -->
+            <div id="portal-setup-container"
+                style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem;">
+                <div id="portal-setup-view" style="width: 100%; max-width: 1200px;">
+                    <!-- Step 1: Grade Selection -->
+                    <div id="portal-step-grade" style="text-align: center;">
+                        <h1 style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem; font-weight: 800;">
+                            بوابة الحضور الذكي 🎓
+                        </h1>
+                        <p style="color: var(--text-muted); font-size: 1.2rem; margin-bottom: 3rem;">اختر السنة الدراسية
+                            للبدء في تسجيل الحضور</p>
+                        <div id="portal-grades-list"
+                            style="display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center;">
+                            <!-- Portal grades cards via JS -->
                         </div>
                     </div>
 
-                    <div style="margin-top: 2rem; width: 100%; max-width: 450px;">
-                        <button class="btn btn-primary" onclick="endSessionAndMarkAbsent()"
-                            style="width: 100%; background: var(--danger); height: 60px; font-size: 1.2rem; border-radius: 16px; box-shadow: 0 10px 20px rgba(239, 68, 68, 0.2);">
-                            <i class="fas fa-power-off"></i> إنهاء الجلسة وتسجيل الغياب
-                        </button>
+                    <!-- Step 2: Group Selection -->
+                    <div id="portal-step-group" style="display: none; text-align: center;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem; background: white; padding: 1.5rem 2.5rem; border-radius: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border);">
+                            <button class="btn" onclick="showPortalStep('grade')"
+                                style="background: var(--bg-light); border: 1px solid var(--border); padding: 0.8rem 1.5rem; border-radius: 12px; font-weight: 600;">
+                                <i class="fas fa-arrow-right"></i> العودة لاختيار السنة
+                            </button>
+                            <h2 id="portal-grade-title-active"
+                                style="margin: 0; color: var(--primary); font-weight: 800;">السنة
+                                الدراسية
+                            </h2>
+                            <div style="width: 160px;"></div>
+                        </div>
+                        <div id="portal-groups-list"
+                            style="display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center;">
+                            <!-- Portal groups cards via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Scanning View (Grid 1fr 1fr) -->
+            <div id="portal-scanner-container"
+                style="display: none; grid-template-columns: 1fr 1fr; flex: 1; min-height: 100vh;">
+                <!-- Left Side: Scanner & Last Result -->
+                <div class="portal-scanner-side"
+                    style="padding: 3rem; border-left: 2px solid #f1f5f9; display: flex; flex-direction: column; align-items: center; background: #f8fafc; overflow-y: auto;">
+                    <div id="portal-active-view"
+                        style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+                        <div style="margin-bottom: 2rem; text-align: center;">
+                            <span id="active-group-label"
+                                style="background: var(--primary); color: white; padding: 0.5rem 1.5rem; border-radius: 50px; font-size: 1rem; font-weight: 700; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);">المجموعة
+                                الحالية</span>
+                            <h1
+                                style="font-size: 3rem; color: var(--primary); margin-top: 1.5rem; margin-bottom: 0.5rem; font-weight: 800;">
+                                بوابة المسح 🤖</h1>
+                            <p style="font-size: 1.2rem; color: var(--text-muted);">وجه الباركود الخاص بالطالب نحو
+                                الكاميرا</p>
+                        </div>
+
+                        <div id="portal-reader"
+                            style="width: 100%; max-width: 500px; border-radius: 32px; overflow: hidden; border: 8px solid white; box-shadow: 0 30px 60px -12px rgba(50, 50, 93, 0.25), 0 18px 36px -18px rgba(0, 0, 0, 0.3);">
+                        </div>
+
+                        <div id="portal-result"
+                            style="margin-top: 2.5rem; width: 100%; max-width: 500px; min-height: 220px;">
+                            <div id="portal-default-wait"
+                                style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 3px dashed #cbd5e1; border-radius: 24px; color: #94a3b8; background: rgba(255,255,255,0.5);">
+                                <i class="fas fa-qrcode"
+                                    style="font-size: 4rem; opacity: 0.2; margin-bottom: 1rem;"></i>
+                                <p style="font-size: 1.1rem;">في انتظار مسح كود الطالب...</p>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 3rem; width: 100%; max-width: 500px; display: flex; gap: 1rem;">
+                            <button class="btn" onclick="showPortalStep('group', currentGrade)"
+                                style="flex: 1; background: white; border: 1px solid var(--border); height: 60px; border-radius: 16px; font-weight: 600;">
+                                <i class="fas fa-exchange-alt"></i> تغيير المجموعة
+                            </button>
+                            <button class="btn btn-primary" onclick="endSessionAndMarkAbsent()"
+                                style="flex: 2; background: var(--danger); height: 60px; font-size: 1.2rem; border-radius: 16px; box-shadow: 0 10px 20px rgba(239, 68, 68, 0.2);">
+                                <i class="fas fa-power-off"></i> إنهاء الجلسة والغياب
+                            </button>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Right Side: Today's Attendance List -->
-                <div class="portal-list-side" style="padding: 2rem; overflow-y: auto; background: #fff;">
+                <div class="portal-list-side" style="padding: 3rem; overflow-y: auto; background: #fff;">
                     <div
-                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 2px solid var(--bg-light); padding-bottom: 1rem;">
-                        <h2 style="font-weight: 700;"><i class="fas fa-list-check" style="color: var(--primary)"></i>
-                            سجل
-                            حضور
-                            اليوم</h2>
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; border-bottom: 2px solid var(--bg-light); padding-bottom: 1.5rem;">
+                        <h2 style="font-weight: 800; font-size: 1.8rem;"><i class="fas fa-list-check"
+                                style="color: var(--primary)"></i> سجل الحاضرين</h2>
                         <span id="portal-stats-badge"
-                            style="background: var(--primary); color: #fff; padding: 0.5rem 1rem; border-radius: 50px; font-weight: 700;">0
+                            style="background: var(--primary); color: #fff; padding: 0.6rem 1.5rem; border-radius: 50px; font-weight: 800; font-size: 1.1rem; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);">0
                             طلاب</span>
                     </div>
 
                     <div class="data-table-container" style="box-shadow: none; border: none; padding: 0;">
-                        <table style="width: 100%;">
+                        <table style="width: 100%; border-collapse: separate; border-spacing: 0 8px;">
                             <thead>
-                                <tr style="background: #f8fafc;">
-                                    <th style="border-radius: 0 12px 0 0;">الطالب</th>
+                                <tr style="background: #f8fafc; border-radius: 12px;">
+                                    <th style="border-radius: 0 12px 12px 0; padding: 1.2rem 1rem;">الطالب</th>
                                     <th>التوقيت</th>
                                     <th>الاشتراك</th>
-                                    <th style="border-radius: 12px 0 0 0; text-align: center;">إجراء</th>
+                                    <th style="border-radius: 12px 0 0 12px; text-align: center;">إجراء</th>
                                 </tr>
                             </thead>
                             <tbody id="portal-attendance-list">
@@ -1946,11 +2058,12 @@
 
             <div
                 style="position: relative; text-align: center; margin-bottom: 4rem; color: #fff; animation: slideDown 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; padding-top: 3rem;">
-                <div style="font-size: 4rem; margin-bottom: 1.5rem; text-shadow: 0 0 20px rgba(79, 70, 229, 0.4);">🎓
+                <div style="font-size: 4rem; margin-bottom: 1.5rem; text-shadow: 0 0 20px rgba(79, 70, 229, 0.4);">
+                    🎓
                 </div>
                 <h1
                     style="font-size: 4rem; margin-bottom: 1rem; font-family: 'Outfit', sans-serif; letter-spacing: -1px; font-weight: 800;">
-                    EduMaster <span style="color: var(--primary-light);">Pro</span></h1>
+                    الأمين <span style="color: var(--primary-light);">في اللغة العربية</span></h1>
                 <p
                     style="font-size: 1.4rem; opacity: 0.8; font-weight: 300; max-width: 600px; margin: 0 auto; line-height: 1.6;">
                     بوابتك الذكية لإدارة العملية التعليمية بأحدث تقنيات العصر الحديث</p>
@@ -2003,8 +2116,10 @@
             <div class="modal-content" style="max-width: 500px; text-align: center;">
                 <h3 style="margin-bottom: 1.5rem;">مسح باركود الطالب للبحث السريع 🔍</h3>
                 <div id="search-reader"
-                    style="width: 100%; border-radius: 12px; overflow: hidden; border: 4px solid var(--primary);"></div>
-                <p style="margin-top: 1rem; color: var(--text-muted);">وجه الباركود للكاميرا للانتقال للطالب مباشرة</p>
+                    style="width: 100%; border-radius: 12px; overflow: hidden; border: 4px solid var(--primary);">
+                </div>
+                <p style="margin-top: 1rem; color: var(--text-muted);">وجه الباركود للكاميرا للانتقال للطالب مباشرة
+                </p>
                 <button class="btn" style="width: 100%; margin-top: 1.5rem; background: var(--bg-light);"
                     onclick="stopSearchScanner()">إلغاء</button>
             </div>
@@ -2065,7 +2180,9 @@
                         </div>
 
                         <p style="font-size: 1.8rem; margin-bottom: 2.5rem; font-weight: 400;">يَسُر إدارة <strong
-                                style="color:var(--primary); font-size: 2rem;">EduMaster Pro</strong> أن تمنح هذه
+                                style="color:var(--primary); font-size: 2rem;">الأمين في اللغة العربية</strong> أن
+                            تمنح
+                            هذه
                             الشهادة لـ:</p>
 
                         <div style="margin-bottom: 3rem;">
@@ -2110,7 +2227,8 @@
                         <div
                             style="display: flex; justify-content: space-between; align-items: flex-end; padding: 0 50px;">
                             <div style="text-align: center;">
-                                <div style="width: 150px; height: 1px; background: #cbd5e1; margin-bottom: 1rem;"></div>
+                                <div style="width: 150px; height: 1px; background: #cbd5e1; margin-bottom: 1rem;">
+                                </div>
                                 <p style="margin: 0; font-weight: 700; color: #1e293b;">توقيع المحاضر</p>
                                 <div id="cert-teacher-name"
                                     style="font-family: 'Dancing Script', cursive; font-size: 1.8rem; color: var(--primary); margin-top: 5px;">
@@ -2123,10 +2241,12 @@
                             </div>
 
                             <div style="text-align: center;">
-                                <div style="width: 150px; height: 1px; background: #cbd5e1; margin-bottom: 1rem;"></div>
+                                <div style="width: 150px; height: 1px; background: #cbd5e1; margin-bottom: 1rem;">
+                                </div>
                                 <p style="margin: 0; font-weight: 700; color: #1e293b;">تاريخ التحرير</p>
                                 <div id="cert-date"
-                                    style="font-weight: 800; font-size: 1.1rem; color: var(--text-muted);">2026/02/03
+                                    style="font-weight: 800; font-size: 1.1rem; color: var(--text-muted);">
+                                    2026/02/03
                                 </div>
                             </div>
                         </div>

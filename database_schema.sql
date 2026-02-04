@@ -1,4 +1,4 @@
--- EduMaster ERP Database Schema
+-- Al-Amin (الأمين) Database Schema
 -- Phase 1: Logic & Schema (Parsing)
 
 -- 1. Teachers Table

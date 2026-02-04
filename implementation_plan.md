@@ -1,4 +1,4 @@
-# EduMaster ERP - Implementation Plan
+# Al-Amin ERP (نظام الأمين) - Implementation Plan
 
 ## 🟢 Phase 1: Analysis & Logic (0% - 25%)
 - [ ] Define Entity-Relationship Diagram (ERD) - **IN PROGRESS**

@@ -1,5 +1,5 @@
 /**
- * EduMaster Pro v2.0 - Core Intelligence Engine
+ * الأمين في اللغة العربية v2.0 - Core Intelligence Engine
  * Specialized for Mr. Mohamed's Education Center
  */
 
@@ -151,6 +151,26 @@ let gradesList = JSON.parse(localStorage.getItem('edu_grades_list')) || initialD
     { id: 303, name: 'الثالث الثانوي', icon: 'fa-graduation-cap' }
 ];
 
+let appZoom = parseFloat(localStorage.getItem('app_zoom')) || 1.0;
+
+function applyZoom() {
+    document.body.style.zoom = appZoom;
+    const zoomVal = document.getElementById('zoom-value');
+    if (zoomVal) zoomVal.innerText = `${Math.round(appZoom * 100)}%`;
+}
+
+function changeAppZoom(delta) {
+    appZoom = Math.min(1.5, Math.max(0.7, appZoom + delta));
+    localStorage.setItem('app_zoom', appZoom);
+    applyZoom();
+}
+
+function resetAppZoom() {
+    appZoom = 1.0;
+    localStorage.setItem('app_zoom', appZoom);
+    applyZoom();
+}
+
 // Check if we need to hydrate the db from data.js (if localStorage is empty)
 if (!localStorage.getItem('edu_grades_list') && window.edu_initial_data) {
     Object.keys(window.edu_initial_data).forEach(key => {
@@ -166,25 +186,37 @@ function saveGradesList() {
 }
 
 // --- Grade Management ---
+function syncUIWithContext() {
+    const gradeObj = gradesList.find(g => String(g.id) === String(currentGrade));
+    const groupObj = db.groups.find(g => String(g.id) === String(currentGroupId));
+
+    const label = gradeObj ? gradeObj.name : 'الصف الدراسي';
+    const groupLabel = groupObj ? ` - ${groupObj.name}` : '';
+
+    const badge = document.getElementById('current-grade-badge');
+    if (badge) badge.innerText = label + groupLabel;
+
+    const headerGradeLabel = document.getElementById('grade-label');
+    if (headerGradeLabel) headerGradeLabel.innerText = label;
+
+    const selGradeTitle = document.getElementById('selected-grade-title');
+    if (selGradeTitle) selGradeTitle.innerText = label;
+}
+
 function selectGrade(gradeId) {
-    // Standardize as string to avoid type-mismatch in filters
     const sid = String(gradeId);
     localStorage.setItem('edu_active_grade', sid);
     currentGrade = sid;
     db.load();
 
-    const gradeObj = gradesList.find(g => String(g.id) === sid);
-    const label = gradeObj ? gradeObj.name : 'سنة دراسية';
+    syncUIWithContext();
 
-    document.getElementById('selected-grade-title').innerText = label;
-    // Update header label too
-    const headerGradeLabel = document.getElementById('grade-label');
-    if (headerGradeLabel) headerGradeLabel.innerText = label;
-
+    // Close any previous overlays
     document.getElementById('grade-selection-overlay').style.display = 'none';
 
-    // Refresh database and move to group selection
-    renderGroupSelection(sid);
+    // Instead of the blue group selection, use the Portal's modern group selection
+    enterPortalMode();
+    showPortalStep('group', sid);
 }
 
 function renderGroupSelection(gradeId) {
@@ -222,24 +254,14 @@ function enterGroup(groupId) {
     localStorage.setItem('edu_active_group', groupId);
     currentGroupId = groupId;
 
-    // Finalize entry
-    const groupObj = db.groups.find(g => g.id == groupId);
-    const gradeObj = gradesList.find(g => g.id == currentGrade);
-
-    const label = gradeObj ? gradeObj.name : '';
-    const groupLabel = groupObj ? ` - ${groupObj.name}` : '';
-
-    const badge = document.getElementById('current-grade-badge');
-    if (badge) badge.innerText = label + groupLabel;
+    syncUIWithContext();
 
     document.getElementById('grade-selection-overlay').style.display = 'none';
     document.getElementById('group-selection-overlay').style.display = 'none';
 
-    // Update Header Labels strictly
-    const headerGradeLabel = document.getElementById('grade-label');
-    if (headerGradeLabel) headerGradeLabel.innerText = label;
-
     showSection('dashboard');
+    const groupObj = db.groups.find(g => g.id == groupId);
+    const label = (gradesList.find(g => g.id == currentGrade) || {}).name || '';
     showNotification(`تم الدخول إلى: ${label} (${groupObj ? groupObj.name : ''})`);
 
     // Initial data refresh for the selected context
@@ -247,9 +269,7 @@ function enterGroup(groupId) {
 }
 
 function showGradeSelection() {
-    renderGradesList();
-    document.getElementById('grade-selection-overlay').style.display = 'flex';
-    document.getElementById('group-selection-overlay').style.display = 'none';
+    enterPortalMode();
 }
 
 function renderGradesList() {
@@ -289,7 +309,13 @@ function addNewGrade() {
     gradesList.push(newGrade);
     saveGradesList();
     renderGradesList();
-    initGradeSelects(); // Sync the new grade to all dropdowns (like in student modal)
+
+    // Refresh portal if open
+    if (document.getElementById('portal-overlay').style.display !== 'none') {
+        renderPortalGrades();
+    }
+
+    initGradeSelects();
     toggleModal('add-grade-modal', false);
     nameInput.value = '';
     showNotification(`تم إضافة ${name} بنجاح`);
@@ -358,7 +384,7 @@ function showSection(sectionId, btnEl) {
         'certificates': 'الشهادات', 'hall': 'لوحة الشرف',
         'idcards': 'طباعة الأكواد'
     };
-    document.getElementById('page-title').innerText = titles[sectionId] || 'EduMaster Pro';
+    document.getElementById('page-title').innerText = titles[sectionId] || 'الأمين في اللغة العربية';
 
     if (sectionId === 'absence') {
         initAbsenceGroupFilter();
@@ -374,7 +400,7 @@ function showSection(sectionId, btnEl) {
         toggleAttendanceView('scanner'); // Default to scanner
         initHistoryGroups();
     }
-    if (sectionId === 'students') { renderStudents(); initFilters(); }
+    if (sectionId === 'students') { initFilters(); renderStudents(); }
     if (sectionId === 'exams') renderExams();
     if (sectionId === 'groups') renderGroups();
     if (sectionId === 'hall') renderHallOfFame();
@@ -624,9 +650,9 @@ function initFilters() {
     initStudentGroups(); // Populate Student Modal
     const filter = document.getElementById('filter-group');
     if (filter) {
-        const groups = db.groups.filter(g => g.grade == currentGrade);
-        filter.innerHTML = '<option value="all">كل المجموعات</option>' +
-            groups.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+        const groups = db.groups.filter(g => String(g.grade) === String(currentGrade));
+        filter.innerHTML = '<option value="all">كل المجموعات (الكل)</option>' +
+            groups.map(g => `<option value="${g.id}" ${String(g.id) === String(currentGroupId) ? 'selected' : ''}>${g.name}</option>`).join('');
     }
 }
 
@@ -677,10 +703,17 @@ function handleStudentSubmit() {
 function renderStudents() {
     const list = document.getElementById('students-list');
     const searchTerm = document.getElementById('student-search-input')?.value.toLowerCase() || '';
+    const groupFilter = document.getElementById('filter-group');
+    const selectedGroupId = groupFilter ? groupFilter.value : currentGroupId;
+
     if (!list) return;
 
     // MANDATORY: Scope students to the chosen Grade AND Group
-    let studentsToRender = db.students.filter(s => s.grade == currentGrade && s.groupId == currentGroupId);
+    let studentsToRender = db.students.filter(s => {
+        const gradeMatch = String(s.grade) === String(currentGrade);
+        const groupMatch = (selectedGroupId === 'all' || !selectedGroupId) ? true : String(s.groupId) === String(selectedGroupId);
+        return gradeMatch && groupMatch;
+    });
 
     if (searchTerm) {
         studentsToRender = studentsToRender.filter(s =>
@@ -756,10 +789,12 @@ function handleAddGroup() {
     // UI Updates
     renderGroups();
 
-    // If the portal (overlay) is open, refresh it so the new group card appears
-    const groupOverlay = document.getElementById('group-selection-overlay');
-    if (groupOverlay && groupOverlay.style.display !== 'none') {
+    // Refresh portal/overlays if open
+    if (document.getElementById('group-selection-overlay').style.display !== 'none') {
         renderGroupSelection(currentGrade);
+    }
+    if (document.getElementById('portal-overlay').style.display !== 'none') {
+        renderPortalGroups(currentGrade);
     }
 
     refreshGroupContexts(); // Update all dropdowns
@@ -1436,35 +1471,126 @@ function printHistoryReport() {
 }
 
 function enterPortalMode() {
-    // RE-FETCH Current context from storage to be 100% sure
-    currentGrade = localStorage.getItem('edu_active_grade');
-    currentGroupId = localStorage.getItem('edu_active_group');
-
     document.getElementById('portal-overlay').style.display = 'block';
+    document.getElementById('portal-setup-container').style.display = 'flex';
+    document.getElementById('portal-scanner-container').style.display = 'none';
+    showPortalStep('grade');
+}
 
-    // Setup View
-    document.getElementById('portal-setup-view').style.display = 'block';
-    document.getElementById('portal-active-view').style.display = 'none';
+function showPortalStep(step, data) {
+    const gradeStep = document.getElementById('portal-step-grade');
+    const groupStep = document.getElementById('portal-step-group');
+    const setupContainer = document.getElementById('portal-setup-container');
+    const scannerContainer = document.getElementById('portal-scanner-container');
 
-    // Populate Group Select
-    const select = document.getElementById('portal-group-select');
-    if (select) {
-        // STRICT comparison: ensure both sides are strings for reliable filtering
-        const gradeGroups = db.groups.filter(g => String(g.grade) === String(currentGrade));
-        select.innerHTML = gradeGroups.map(g => `<option value="${g.id}">${g.name} (${g.time})</option>`).join('') || '<option value="">لا يوجد مجموعات في هذا الصف</option>';
+    setupContainer.style.display = 'flex';
+    scannerContainer.style.display = 'none';
+
+    if (step === 'grade') {
+        gradeStep.style.display = 'block';
+        groupStep.style.display = 'none';
+        renderPortalGrades();
+    } else {
+        gradeStep.style.display = 'none';
+        groupStep.style.display = 'block';
+        if (data) {
+            currentGrade = String(data);
+            renderPortalGroups(data);
+        }
     }
 }
 
-function startPortalSession() {
-    const groupId = document.getElementById('portal-group-select').value;
-    if (!groupId) return showNotification('يرجى اختيار مجموعة أولاً', 'error');
+function renderPortalGrades() {
+    const container = document.getElementById('portal-grades-list');
+    if (!container) return;
+
+    // Show years first
+    let html = gradesList.map((g, idx) => `
+        <div class="grade-card-modern shadow-hover fade-in" onclick="showPortalStep('group', '${g.id}')" style="--accent-color: hsl(${idx * 137.5}, 70%, 50%); background: #fff; color: var(--text-main); border: 1px solid #eee; height: 260px; width: 220px; cursor: pointer;">
+            <div class="card-icon-modern"><i class="fas ${g.icon || 'fa-graduation-cap'}"></i></div>
+            <h2 style="font-size: 1.5rem;">${g.name}</h2>
+            <p style="font-size: 0.9rem;">إدارة بيانات ${g.name}</p>
+            <div class="card-stats-modern">دخول البوابة</div>
+        </div>
+    `).join('');
+
+    // Add Grade at the end
+    html += `
+        <div class="grade-card-modern fade-in" onclick="toggleModal('add-grade-modal', true)" style="--accent-color: var(--primary); border: 2px dashed rgba(0,0,0,0.1); background: #f8fafc; color: var(--text-main); height: 260px; width: 220px; cursor: pointer;">
+            <div class="card-icon-modern" style="background: var(--bg-light); color: var(--primary);"><i class="fas fa-plus"></i></div>
+            <h2 style="font-size: 1.4rem;">إضافة سنة جديدة</h2>
+            <p style="font-size: 0.85rem;">تعريف مرحلة دراسية مخصصة</p>
+            <div class="card-stats-modern" style="color: var(--primary);">اضغط للإضافة</div>
+        </div>
+    `;
+
+    container.innerHTML = html;
+}
+
+function renderPortalGroups(gradeId) {
+    const container = document.getElementById('portal-groups-list');
+    if (!container) return;
+
+    const gradeObj = gradesList.find(g => String(g.id) === String(gradeId));
+    document.getElementById('portal-grade-title-active').innerText = gradeObj ? gradeObj.name : 'السنة الدراسية';
+
+    const gradeGroups = db.groups.filter(g => String(g.grade) === String(gradeId));
+
+    // Groups first
+    let html = gradeGroups.map((group, idx) => `
+        <div class="grade-card-modern shadow-hover fade-in" onclick="enterSystemFromPortal('${group.id}')" style="--accent-color: hsl(${200 + idx * 40}, 70%, 50%); background: #fff; color: var(--text-main); border: 1px solid #eee; height: 260px; width: 220px; cursor: pointer;">
+            <div class="card-icon-modern"><i class="fas fa-users"></i></div>
+            <h2 style="font-size: 1.5rem;">${group.name}</h2>
+            <p style="font-size: 0.9rem;">الموعد: ${group.time}</p>
+            
+            <div style="display: flex; gap: 8px; margin-top: 15px; width: 100%; padding: 0 10px; box-sizing: border-box;">
+                 <button class="btn" onclick="event.stopPropagation(); startPortalSession('${group.id}')" style="flex: 1; height: 40px; font-size: 0.8rem; border-radius: 8px; background: var(--bg-light); color: var(--accent); border: 1px solid var(--border);">
+                    <i class="fas fa-qrcode"></i> نظام الماسح
+                </button>
+                <button class="btn btn-primary" onclick="event.stopPropagation(); enterSystemFromPortal('${group.id}')" style="flex: 1.2; height: 40px; font-size: 0.8rem; border-radius: 8px;">
+                    <i class="fas fa-cog"></i> الإدارة
+                </button>
+            </div>
+            <div class="card-stats-modern">اضغط لدخول السيستم</div>
+        </div>
+    `).join('');
+
+    // Add group at the end
+    html += `
+        <div class="grade-card-modern fade-in" onclick="toggleModal('group-modal', true)" style="--accent-color: var(--secondary); border: 2px dashed rgba(0,0,0,0.1); background: #f8fafc; color: var(--text-main); height: 260px; width: 220px; cursor: pointer;">
+            <div class="card-icon-modern" style="background: var(--bg-light); color: var(--secondary);"><i class="fas fa-plus"></i></div>
+            <h2 style="font-size: 1.4rem;">مجموعة جديدة</h2>
+            <p style="font-size: 0.85rem;">تعريف وقت حصة جديد</p>
+            <div class="card-stats-modern" style="color: var(--secondary);">اضغط للإضافة</div>
+        </div>
+    `;
+
+    container.innerHTML = html;
+}
+
+function enterSystemFromPortal(groupId) {
+    exitPortalMode();
+    enterGroup(groupId);
+}
+
+function startPortalSession(groupId) {
+    if (!groupId) return;
 
     activePortalGroupId = groupId;
     const groupObj = db.groups.find(g => g.id == groupId);
+
+    currentGrade = String(groupObj.grade);
+    currentGroupId = String(groupId);
+    localStorage.setItem('edu_active_grade', currentGrade);
+    localStorage.setItem('edu_active_group', currentGroupId);
+
+    syncUIWithContext();
+
     document.getElementById('active-group-label').innerText = `المجموعة النشطة: ${groupObj ? groupObj.name : 'مجهولة'}`;
 
-    document.getElementById('portal-setup-view').style.display = 'none';
-    document.getElementById('portal-active-view').style.display = 'flex';
+    // Switch containers
+    document.getElementById('portal-setup-container').style.display = 'none';
+    document.getElementById('portal-scanner-container').style.display = 'grid';
 
     renderPortalAttendance();
     if (!portalScanner) portalScanner = new Html5Qrcode("portal-reader");
@@ -1510,8 +1636,8 @@ function renderPortalAttendance() {
                 </td>
                 <td style="font-family:monospace;">${new Date(att.date).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}</td>
                 <td>
-                    <button class="btn" style="padding: 4px 12px; border-radius: 50px; font-size: 0.8rem; background: ${isPaid ? '#dcfce7' : '#fee2e2'}; color: ${isPaid ? '#166534' : '#991b1b'}; width: 80px;" onclick="toggleMonthlyPayment(${s.id})">
-                        ${isPaid ? 'تحتوي' : 'دفع؟'}
+                    <button class="btn" style="padding: 4px 12px; border-radius: 50px; font-size: 0.8rem; background: ${isPaid ? '#dcfce7' : 'var(--payment-orange)'}; color: ${isPaid ? '#166534' : 'white'}; width: 80px;" onclick="toggleMonthlyPayment(${s.id})">
+                        ${isPaid ? 'خالص ✅' : 'دفع؟'}
                     </button>
                 </td>
                 <td style="text-align:center;">
@@ -1554,7 +1680,7 @@ function renderSubscriptionTracker() {
                 </td>
                 <td>${payment ? new Date(payment.date).toLocaleString('ar-EG', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '---'}</td>
                 <td style="text-align:center;">
-                    <button class="btn" style="background:${payment ? 'var(--danger)' : 'var(--accent)'}; color:white; padding: 6px 12px; font-size: 0.8rem;" onclick="toggleMonthlyPayment(${s.id})">
+                    <button class="btn" style="background:${payment ? 'var(--danger)' : 'var(--payment-orange)'}; color:white; padding: 6px 12px; font-size: 0.8rem;" onclick="toggleMonthlyPayment(${s.id})">
                         ${payment ? 'إلغاء السداد' : 'تسجيل دفع'}
                     </button>
                 </td>
@@ -1574,9 +1700,14 @@ function toggleMonthlyPayment(studentId) {
     );
 
     if (payIndex > -1) {
-        if (!confirm('هل تريد إلغاء تسجيل اشتراك هذا الطالب لهذا الشهر؟')) return;
-        db.payments.splice(payIndex, 1);
-        showNotification('تم إلغاء تسجيل الدفع الشهري', 'warning');
+        const pass = prompt('يرجى إدخال كلمة المرور لإلغاء تسجيل الدفع (مطلوب للصلاحيات):');
+        if (pass === '100qwe') {
+            db.payments.splice(payIndex, 1);
+            showNotification('تم إلغاء تسجيل الدفع الشهري بنجاح', 'warning');
+        } else {
+            showNotification('كلمة المرور غير صحيحة، لم يتم الإلغاء', 'error');
+            return;
+        }
     } else {
         db.payments.push({
             id: Date.now(),
@@ -1870,7 +2001,7 @@ async function sendNewCertificate(recipient) {
                 await navigator.clipboard.write([item]);
 
                 const phone = recipient === 'parent' ? s.parentPhone : s.phone;
-                const msg = `ألف مبروك للطالب المتميز *${s.name}* بمناسبة تفوقه الأكاديمي! 🏆\nمرفق لسيادتكم شهادة تقدير من منصة *EduMaster Pro*.\n_(يمكنك ضغط Ctrl+V في المحادثة لإرسال صورة الشهادة فوراً)_`;
+                const msg = `ألف مبروك للطالب المتميز *${s.name}* بمناسبة تفوقه الأكاديمي! 🏆\nمرفق لسيادتكم شهادة تقدير من منصة *الأمين في اللغة العربية*.\n_(يمكنك ضغط Ctrl+V في المحادثة لإرسال صورة الشهادة فوراً)_`;
 
                 showNotification('✅ تم نسخ الشهادة للحافظة! يمكنك الآن الضغط على Ctrl+V في واتساب', 'success');
 
@@ -2066,7 +2197,11 @@ function addToQueueBatch() {
 // --- 8. Analytics (Chart.js) ---
 function exitPortalMode() {
     document.getElementById('portal-overlay').style.display = 'none';
-    if (portalScanner) portalScanner.stop();
+    if (portalScanner) {
+        try {
+            portalScanner.stop();
+        } catch (e) { }
+    }
 }
 
 
@@ -3144,7 +3279,7 @@ function openSmartCard(studentId) {
 
             <!-- Quick Action Buttons -->
             <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 1rem;">
-                <button class="btn" style="height: 70px; background: var(--vibrant-orange); color: white; border-radius: 12px; font-size: 1.3rem; width: 100%;"
+                <button class="btn btn-payment" style="height: 70px; border-radius: 12px; font-size: 1.3rem; width: 100%;"
                     onclick="recordQuickAction(${s.id}, 'payment')">
                     <i class="fas fa-money-bill-wave"></i> دفع
                 </button>
@@ -3773,7 +3908,7 @@ function printSessionAttendance() {
                 </tbody>
             </table>
             <footer style="margin-top: 50px; text-align: center; font-size: 0.8rem; color: #666;">
-                تم استخراج التقرير بواسطة EduMaster Pro - ${new Date().toLocaleString('ar-EG')}
+                تم استخراج التقرير بواسطة الأمين في اللغة العربية - ${new Date().toLocaleString('ar-EG')}
             </footer>
         </body>
         </html>
@@ -3851,7 +3986,7 @@ function printArchivedSession(filter = 'all') {
             </div>
 
             <footer style="margin-top: 50px; text-align: center; font-size: 0.8rem; color: #999; border-top: 1px solid #eee; padding-top: 10px;">
-                EduMaster Pro - أرشيف الجلسات الرقمي | استُخرج بتاريخ: ${new Date().toLocaleString('ar-EG')}
+                الأمين في اللغة العربية - أرشيف الجلسات الرقمي | استُخرج بتاريخ: ${new Date().toLocaleString('ar-EG')}
             </footer>
         </body>
         </html>
@@ -4078,14 +4213,19 @@ function renderMonthlySubscriptionTables() {
         <tr style="border-bottom: 1px solid #f1f5f9;">
             <td style="padding: 0.5rem;"><i class="fas fa-check-circle" style="color:var(--accent)"></i> <strong>${s.name}</strong></td>
             <td style="font-family:monospace; color:var(--text-muted)">${s.qrCode}</td>
+            <td style="text-align:left; padding: 0.5rem;">
+                <button class="btn" onclick="toggleMonthlyPayment(${s.id})" style="background:transparent; color:var(--danger); padding:4px 8px; font-size:1rem; border:none; box-shadow:none;" title="إلغاء الدفع">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </td>
         </tr>
-    `).join('') || '<tr><td colspan="2" style="text-align:center; padding:1rem;">لا يوجد</td></tr>';
+    `).join('') || '<tr><td colspan="3" style="text-align:center; padding:1rem;">لا يوجد</td></tr>';
 
     document.getElementById('unpaid-students-list').innerHTML = unpaidList.map(s => `
         <tr style="border-bottom: 1px solid #f1f5f9;">
             <td style="padding: 0.5rem;"><i class="fas fa-clock" style="color:var(--danger)"></i> <strong>${s.name}</strong></td>
             <td style="text-align:left; padding: 0.5rem;">
-                <button class="btn" onclick="collectMonthlyPayment(${s.id})" style="background:var(--accent); color:white; padding:4px 10px; font-size:0.75rem; border-radius:50px;">
+                <button class="btn" onclick="collectMonthlyPayment(${s.id})" style="background:var(--payment-orange); color:white; padding:4px 10px; font-size:0.75rem; border-radius:50px;">
                     تسجيل دفع <i class="fas fa-check"></i>
                 </button>
             </td>
@@ -4188,7 +4328,7 @@ function sendWhatsApp(studentId, target) {
     const s = db.students.find(x => x.id === studentId);
     if (!s) return;
     const atts = db.attendance.filter(a => a.studentId === studentId);
-    let msg = `*🏷️ تقرير المتابعة - EduMaster*\nالطالب: ${s.name}\nحضر: ${atts.length} حصة\nنتمنى لكم دوام التفوق.`;
+    let msg = `*🏷️ تقرير المتابعة - الأمين*\nالطالب: ${s.name}\nحضر: ${atts.length} حصة\nنتمنى لكم دوام التفوق.`;
     const phone = target === 'student' ? s.phone : s.parentPhone;
     window.open(`https://wa.me/2${phone}?text=${encodeURIComponent(msg)}`, '_blank');
 }
@@ -4302,7 +4442,7 @@ window.exportData = () => {
 
     // Create the physical file content for data.js
     const fileContent = `/** 
- * EduMaster Permanent Data Backup 
+ * الأمين Permanent Data Backup 
  * Created: ${new Date().toLocaleString()}
  */
 window.edu_initial_data = {
@@ -4343,6 +4483,7 @@ window.importData = (input) => {
 window.onload = () => {
     // ALWAYS load database first, before checking grade
     db.load();
+    applyZoom(); // Apply the saved zoom level
     initGradeSelects(); // Initialize all grade selects
     if (typeof initFilters === 'function') initFilters(); // Initialize other filters
     if (typeof initStudentGroups === 'function') initStudentGroups();
@@ -4362,6 +4503,7 @@ window.onload = () => {
         const gOverlay = document.getElementById('group-selection-overlay');
         if (overlay) overlay.style.display = 'none';
         if (gOverlay) gOverlay.style.display = 'none';
+        document.getElementById('portal-overlay').style.display = 'none';
 
         const gradeObj = gradesList.find(g => g.id == currentGrade);
         const groupObj = db.groups.find(g => g.id == currentGroupId);
@@ -4374,10 +4516,12 @@ window.onload = () => {
 
         showSection('dashboard');
     } else if (currentGrade) {
-        // We have a grade but no group - go to group selection
-        renderGroupSelection(currentGrade);
+        // We have a grade but no group - go to porcelain portal group selection
+        enterPortalMode();
+        showPortalStep('group', currentGrade);
     } else {
-        showGradeSelection();
+        // Completely new or reset - go to portal grade selection
+        enterPortalMode();
     }
 
     // 3. Initialize Global File Sync
@@ -4415,6 +4559,7 @@ const exposures = {
     showAbsenceArchive, viewAbsenceSessionDetails, deleteAbsenceSession,
     markStudentAbsentToday, generateAbsenceReport, initAbsenceGroupFilter,
     enterPortalMode, exitPortalMode, startPortalSession, handleBarcodeAttendance,
+    showPortalStep, renderPortalGrades, renderPortalGroups, enterSystemFromPortal, syncUIWithContext,
 
     // Fast Grading & Exams
     submitFastGrade, deleteScore, handleAddExam, openMarksModal,
@@ -4442,6 +4587,34 @@ const exposures = {
 
     // Data & Sync
     exportData, importData, showCycleArchive, viewArchivedCycle,
+    prepareHandoverDownload: () => {
+        const snapshot = {};
+        const tables = ['students', 'attendance', 'exams', 'scores', 'expenses', 'handouts', 'studentHandouts', 'materials', 'quizzes', 'rewards', 'payments', 'waQueue', 'groups', 'settings', 'cycles', 'absenceSessions'];
+        tables.forEach(t => snapshot[t] = db[t]);
+
+        // Include system settings like gradesList
+        snapshot.gradesList = gradesList;
+
+        const dataJsContent = `/**
+ * الأمين Data Storage File
+ * This file serves as a permanent backup for your system data.
+ * Even if the browser clears its cache, you can restore your data from here.
+ */
+
+window.edu_initial_data = ${JSON.stringify(snapshot, null, 4)};`;
+
+        const blob = new Blob([dataJsContent], { type: 'text/javascript' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'data.js';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showNotification('🚀 تم تجهيز ملف data.js للتحميل. استبدله في المجلد الأصلي للنقل.', 'success');
+    },
     syncToPermanentFile: () => {
         const snapshot = {};
         const tables = ['students', 'attendance', 'exams', 'scores', 'expenses', 'handouts', 'studentHandouts', 'materials', 'quizzes', 'rewards', 'payments', 'waQueue', 'groups', 'settings'];
@@ -4460,7 +4633,7 @@ const exposures = {
     playSound, speakName, stopAllCameraScanners, updateDashboardStats,
     openSmartCard, recordQuickAction, handleSmartCardPayment,
     printSessionAttendance, printSessionAbsence, printArchivedSession,
-    toggleMobileSidebar
+    toggleMobileSidebar, changeAppZoom, resetAppZoom
 };
 Object.keys(exposures).forEach(key => window[key] = exposures[key]);
 // --- NEW: Manual Student Entry Engine ---
@@ -4650,19 +4823,53 @@ function toggleMobileSidebar() {
 
 // 2. Splash Screen Sequencer
 document.addEventListener('DOMContentLoaded', () => {
-    const splash = document.getElementById('splash-screen');
-    if (!splash) return;
-
-    // Display for 3 seconds then fade out
+    // Just focus the password input when ready
     setTimeout(() => {
-        splash.style.opacity = '0';
-        splash.style.visibility = 'hidden';
+        document.getElementById('app-password-input')?.focus();
+    }, 500);
+});
 
-        // Remove from DOM after transition to save resources
+function verifyAppPassword() {
+    const input = document.getElementById('app-password-input');
+    const authArea = document.getElementById('password-auth-area');
+    const loaderArea = document.getElementById('loader-area');
+    const splash = document.getElementById('splash-screen');
+
+    if (!input || !authArea || !loaderArea) return;
+
+    if (input.value === '2446') {
+        // Hide password area and show loader
+        authArea.style.display = 'none';
+        loaderArea.style.display = 'block';
+        playSound('success');
+
+        // Let the majestic loader run for 3 seconds then enter
         setTimeout(() => {
-            splash.remove();
-        }, 1000);
-    }, 3500);
+            splash.style.opacity = '0';
+            splash.style.visibility = 'hidden';
+            showNotification('تم التحقق بنجاح.. أهلاً بك', 'success');
+
+            setTimeout(() => {
+                splash.remove();
+            }, 1000);
+        }, 3000);
+    } else {
+        input.value = '';
+        input.classList.add('shake');
+        playSound('error');
+        showNotification('كلمة المرور غير صحيحة!', 'error');
+        setTimeout(() => input.classList.remove('shake'), 400);
+    }
+}
+
+// Global enter key listener for password
+document.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        const authArea = document.getElementById('password-auth-area');
+        if (authArea && authArea.style.display !== 'none') {
+            verifyAppPassword();
+        }
+    }
 });
 
 // 3. Section Auto-Close on Mobile
