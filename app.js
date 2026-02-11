@@ -3513,6 +3513,9 @@ function generatePrintCard(id) {
     const s = db.students.find(x => x.id === id);
     if (!s) return;
 
+    // Store active student ID for thermal printing
+    document.getElementById('print-modal').dataset.studentId = id;
+
     // Fetch the actual grade name instead of ID
     const gradeObj = gradesList.find(g => String(g.id) === String(s.grade));
     const gradeName = gradeObj ? gradeObj.name : 'طالب';
@@ -3522,7 +3525,7 @@ function generatePrintCard(id) {
     document.getElementById('print-code-text').innerText = s.qrCode;
     setTimeout(() => {
         JsBarcode("#barcode-canvas", s.qrCode, {
-            format: "EAN13", // Exact look as the product image provided
+            format: "EAN13",
             width: 2.5,
             height: 80,
             displayValue: true,
@@ -3534,6 +3537,14 @@ function generatePrintCard(id) {
         });
     }, 200);
     toggleModal('print-modal', true);
+}
+
+function printCurrentCardThermal() {
+    const studentId = document.getElementById('print-modal').dataset.studentId;
+    if (!studentId) return;
+    const student = db.students.find(s => String(s.id) === String(studentId));
+    const thermalWidth = document.getElementById('thermal-width-select')?.value || '80mm';
+    if (student) generatePrintableIDCards([student], 'thermal', thermalWidth);
 }
 
 // Focus navigation using Enter key
@@ -4720,6 +4731,12 @@ function initIDCardsSection() {
         sortedStudents.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
 }
 
+function toggleThermalOptions() {
+    const type = document.getElementById('print-type-main').value;
+    const panel = document.getElementById('thermal-config-panel');
+    if (panel) panel.style.display = (type === 'thermal') ? 'block' : 'none';
+}
+
 function printGroupCodes() {
     const groupId = document.getElementById('idcard-group-select').value;
     if (!groupId) return showNotification('يرجى اختيار مجموعة أولاً', 'warning');
@@ -4727,7 +4744,8 @@ function printGroupCodes() {
     const students = db.students.filter(s => s.groupId == groupId);
     if (students.length === 0) return showNotification('لا يوجد طلاب في هذه المجموعة', 'warning');
 
-    generatePrintableIDCards(students);
+    const mode = document.getElementById('print-type-main').value;
+    generatePrintableIDCards(students, mode);
 }
 
 function printStudentCode() {
@@ -4735,65 +4753,109 @@ function printStudentCode() {
     if (!studentId) return showNotification('يرجى اختيار طالب أولاً', 'warning');
 
     const student = db.students.find(s => s.id == studentId);
-    generatePrintableIDCards([student]);
+    const mode = document.getElementById('print-type-main').value;
+    generatePrintableIDCards([student], mode);
 }
 
-function generatePrintableIDCards(students) {
+function generatePrintableIDCards(students, mode = 'normal') {
     const printWindow = window.open('', '_blank');
+    const isThermal = mode === 'thermal';
+
+    // Get Thermal Config
+    const tw = document.getElementById('thermal-w')?.value || 80;
+    const th = document.getElementById('thermal-h')?.value || 40;
+    const tFont = document.getElementById('thermal-font')?.value || 14;
+    const tBCodeH = document.getElementById('thermal-barcode-h')?.value || 50;
 
     let html = '<html dir="rtl"><head><title>طباعة الأكواد</title>';
     html += '<style>' +
         '@import url("https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap");' +
-        'body { font-family: "Tajawal", sans-serif; margin: 0; padding: 10mm; background: #fff; }' +
-        '.page { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; page-break-after: always; }' +
-        '.card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; height: 52mm; display: flex; flex-direction: column; position: relative; box-sizing: border-box; background: #fff; }' +
-        '.header { font-weight: 700; font-size: 1.1rem; color: #1e293b; border-bottom: 2px solid #4f46e5; padding-bottom: 5px; margin-bottom: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }' +
-        '.info-row { font-size: 0.9rem; margin-bottom: 5px; color: #475569; }' +
-        '.info-row b { color: #1e293b; }' +
-        '.barcode-area { margin-top: auto; text-align: center; background: #f8fafc; padding: 5px; border-radius: 5px; }' +
-        '.barcode { width: 100% !important; height: auto !important; }' +
-        '.grade-badge { position: absolute; top: 12px; left: 12px; font-size: 0.65rem; background: #4f46e5; color: white; padding: 2px 8px; border-radius: 4px; }' +
-        '@media print { body { padding: 0; } .page { padding: 10mm; } }' +
+        'body { font-family: "Tajawal", sans-serif; margin: 0; padding: ' + (isThermal ? '0' : '10mm') + '; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+        (isThermal ?
+            '@page { size: ' + tw + 'mm ' + th + 'mm; margin: 0; }' +
+            '.page { width: ' + tw + 'mm; height: ' + th + 'mm; overflow: hidden; page-break-after: always; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; padding: 2mm; }' +
+            '.card { width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }' +
+            '.header-text { font-size: ' + (tFont * 0.9) + 'px; font-weight: 800; margin-bottom: 2px; }' +
+            '.student-name { font-weight: 800; font-size: ' + tFont + 'px; margin-bottom: 2px; }' +
+            '.info-row { font-size: ' + (tFont * 0.7) + 'px; margin-bottom: 2px; }' +
+            '.barcode-area { margin-top: 5px; width: 100%; display: flex; justify-content: center; }' +
+            '.barcode { width: 95% !important; max-width: ' + (tw - 10) + 'mm; }'
+            :
+            '.page { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; page-break-after: always; }' +
+            '.card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; height: 52mm; display: flex; flex-direction: column; position: relative; box-sizing: border-box; background: #fff; page-break-inside: avoid; }' +
+            '.header { font-weight: 700; font-size: 1.1rem; color: #1e293b; border-bottom: 2px solid #4f46e5; padding-bottom: 5px; margin-bottom: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }' +
+            '.info-row { font-size: 0.9rem; margin-bottom: 5px; color: #475569; }' +
+            '.info-row b { color: #1e293b; }' +
+            '.barcode-area { margin-top: auto; text-align: center; background: #f8fafc; padding: 5px; border-radius: 5px; }' +
+            '.barcode { width: 100% !important; height: auto !important; }' +
+            '.grade-badge { position: absolute; top: 12px; left: 12px; font-size: 0.65rem; background: #4f46e5; color: white; padding: 2px 8px; border-radius: 4px; }' +
+            '@media print { body { padding: 0; } .page { padding: 10mm; } }'
+        ) +
         '</style></head><body>';
 
-    for (let i = 0; i < students.length; i += 10) {
-        html += '<div class="page">';
-        const chunk = students.slice(i, i + 10);
-        chunk.forEach(s => {
+    if (isThermal) {
+        students.forEach(s => {
             const groupObj = db.groups.find(g => g.id == s.groupId);
             const gradeObj = gradesList.find(g => g.id == s.grade);
             const gradeName = gradeObj ? gradeObj.name : 'طالب منضم';
 
-            html += '<div class="card">' +
-                '<div class="grade-badge">' + gradeName + '</div>' +
-                '<div style="background: #f8fafc; padding: 8px; border-radius: 6px; margin-bottom: 10px; border-right: 4px solid #4f46e5;">' +
-                '<span style="font-size: 0.7rem; color: var(--text-muted); display: block;">اسم الطالب:</span>' +
-                '<div style="font-weight: 800; font-size: 1.25rem; color: #1e293b; line-height: 1.2;">' + s.name + '</div>' +
-                '</div>' +
-                '<div class="info-row"><b>المجموعة:</b> ' + (groupObj ? groupObj.name : '---') + '</div>' +
-                '<div class="info-row"><b>كود الطالب:</b> ' + s.qrCode + '</div>' +
+            html += '<div class="page">' +
+                '<div class="card">' +
+                '<div class="header-text">الأمين في اللغة العربية</div>' +
+                '<div style="font-size: ' + (tFont * 0.7) + 'px; color: #333; margin-bottom: 3px;">' + gradeName + '</div>' +
+                '<div class="student-name">' + s.name + '</div>' +
+                '<div class="info-row">المجموعة: ' + (groupObj ? groupObj.name : '---') + ' | الكود: ' + s.qrCode + '</div>' +
                 '<div class="barcode-area">' +
                 '<svg class="barcode" ' +
                 'jsbarcode-value="' + s.qrCode + '" ' +
-                'jsbarcode-text="' + s.name + '" ' +
                 'jsbarcode-displayValue="true" ' +
-                'jsbarcode-textmargin="2" ' +
-                'jsbarcode-height="35" ' +
+                'jsbarcode-height="' + tBCodeH + '" ' +
                 'jsbarcode-width="2" ' +
-                'jsbarcode-fontSize="14"></svg>' +
+                'jsbarcode-fontSize="' + (tFont * 0.8) + '"></svg>' +
+                '</div>' +
                 '</div>' +
                 '</div>';
         });
-        html += '</div>';
+    } else {
+        for (let i = 0; i < students.length; i += 10) {
+            html += '<div class="page">';
+            const chunk = students.slice(i, i + 10);
+            chunk.forEach(s => {
+                const groupObj = db.groups.find(g => g.id == s.groupId);
+                const gradeObj = gradesList.find(g => g.id == s.grade);
+                const gradeName = gradeObj ? gradeObj.name : 'طالب منضم';
+
+                html += '<div class="card">' +
+                    '<div class="grade-badge">' + gradeName + '</div>' +
+                    '<div style="background: #f8fafc; padding: 8px; border-radius: 6px; margin-bottom: 10px; border-right: 4px solid #4f46e5;">' +
+                    '<span style="font-size: 0.7rem; color: #64748b; display: block;">اسم الطالب:</span>' +
+                    '<div style="font-weight: 800; font-size: 1.25rem; color: #1e293b; line-height: 1.2;">' + s.name + '</div>' +
+                    '</div>' +
+                    '<div class="info-row"><b>المجموعة:</b> ' + (groupObj ? groupObj.name : '---') + '</div>' +
+                    '<div class="info-row"><b>كود الطالب:</b> ' + s.qrCode + '</div>' +
+                    '<div class="barcode-area">' +
+                    '<svg class="barcode" ' +
+                    'jsbarcode-value="' + s.qrCode + '" ' +
+                    'jsbarcode-text="' + s.name + '" ' +
+                    'jsbarcode-displayValue="true" ' +
+                    'jsbarcode-textmargin="2" ' +
+                    'jsbarcode-height="35" ' +
+                    'jsbarcode-width="2" ' +
+                    'jsbarcode-fontSize="14"></svg>' +
+                    '</div>' +
+                    '</div>';
+            });
+            html += '</div>';
+        }
     }
 
     html += '<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>' +
         '<script>' +
-        'setTimeout(() => {' +
-        'const barcodes = document.querySelectorAll(".barcode");' +
-        'barcodes.forEach(el => { JsBarcode(el).init(); });' +
-        'setTimeout(() => { window.print(); }, 500);' +
-        '}, 300);' +
+        'window.onload = () => {' +
+        '  const barcodes = document.querySelectorAll(".barcode");' +
+        '  barcodes.forEach(el => { JsBarcode(el).init(); });' +
+        '  setTimeout(() => { window.print(); window.close(); }, 500);' +
+        '};' +
         '</script></body></html>';
 
     printWindow.document.write(html);
@@ -4829,48 +4891,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 500);
 });
 
-function verifyAppPassword() {
-    const input = document.getElementById('app-password-input');
-    const authArea = document.getElementById('password-auth-area');
-    const loaderArea = document.getElementById('loader-area');
-    const splash = document.getElementById('splash-screen');
 
-    if (!input || !authArea || !loaderArea) return;
-
-    if (input.value === '2446') {
-        // Hide password area and show loader
-        authArea.style.display = 'none';
-        loaderArea.style.display = 'block';
-        playSound('success');
-
-        // Let the majestic loader run for 3 seconds then enter
-        setTimeout(() => {
-            splash.style.opacity = '0';
-            splash.style.visibility = 'hidden';
-            showNotification('تم التحقق بنجاح.. أهلاً بك', 'success');
-
-            setTimeout(() => {
-                splash.remove();
-            }, 1000);
-        }, 3000);
-    } else {
-        input.value = '';
-        input.classList.add('shake');
-        playSound('error');
-        showNotification('كلمة المرور غير صحيحة!', 'error');
-        setTimeout(() => input.classList.remove('shake'), 400);
-    }
-}
-
-// Global enter key listener for password
-document.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') {
-        const authArea = document.getElementById('password-auth-area');
-        if (authArea && authArea.style.display !== 'none') {
-            verifyAppPassword();
-        }
-    }
-});
 
 // 3. Section Auto-Close on Mobile
 const navItems = document.querySelectorAll('.nav-link');
@@ -4881,3 +4902,15 @@ navItems.forEach(item => {
         }
     });
 });
+
+function generatePrintCalibration() {
+    const dummyStudent = {
+        name: 'طالب تجريبي (معايرة)',
+        qrCode: '1234567890123',
+        grade: 'test',
+        groupId: 'test'
+    };
+    const mode = document.getElementById('print-type-main').value;
+    const thermalWidth = document.getElementById('thermal-width-select')?.value || '80mm';
+    generatePrintableIDCards([dummyStudent], mode, thermalWidth);
+}

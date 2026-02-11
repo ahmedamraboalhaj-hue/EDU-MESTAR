@@ -397,14 +397,16 @@ tr:hover td {
         visibility: hidden;
     }
 
-    #exam-print-modal,
-    #exam-print-modal *,
-    #exam-print-area,
-    #exam-print-area * {
+    /* Allowed printable areas */
+    #exam-print-modal, #exam-print-modal *,
+    #exam-print-area, #exam-print-area *,
+    #print-modal, #print-modal *,
+    #report-modal, #report-modal *,
+    #printable-card, #printable-card * {
         visibility: visible;
     }
 
-    #exam-print-modal {
+    #exam-print-modal, #print-modal, #report-modal {
         position: fixed;
         left: 0;
         top: 0;
@@ -421,6 +423,12 @@ tr:hover td {
         width: 210mm !important;
         min-height: 297mm !important;
         padding: 20mm !important;
+    }
+
+    /* Force background for better appearance */
+    .card-header, .grade-badge {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
     }
 }
 

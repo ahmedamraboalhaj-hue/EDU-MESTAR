@@ -70,41 +70,6 @@
 
 <body>
 
-    <!-- Splash Screen (Ultra Royal Lux) -->
-    <div id="splash-screen" class="splash-overlay">
-        <div class="splash-content">
-            <div class="splash-background"
-                style="background-image: url('assets/splash_bg.png'); background-size: cover; background-repeat: no-repeat; background-position: center;">
-            </div>
-            <div class="splash-glass">
-                <div class="splash-logo" style="margin-bottom: 2.5rem; position: relative; z-index: 2;">
-                    <img src="assets/luxury_logo.png" alt="Al-Amin Logo"
-                        style="width: 180px; height: 180px; border-radius: 50%; box-shadow: 0 0 50px rgba(251, 191, 36, 0.4); border: 3px solid var(--royal-gold);">
-                </div>
-                <h1 class="splash-title">الأمين</h1>
-                <p class="splash-subtitle">في اللغة العربية</p>
-
-                <div id="password-auth-area" style="margin-top: 2rem;">
-                    <div class="form-group" style="position: relative; max-width: 300px; margin: 0 auto 1.5rem;">
-                        <input type="password" id="app-password-input" class="form-input"
-                            style="text-align: center; font-size: 2rem; letter-spacing: 8px; height: 65px; background: rgba(255,255,255,0.05); color: #fff; border: 2px solid var(--royal-gold); border-radius: 20px; box-shadow: 0 0 20px rgba(251, 191, 36, 0.2);"
-                            placeholder="••••" maxlength="4">
-                    </div>
-                    <button class="btn btn-primary" onclick="verifyAppPassword()"
-                        style="width: 100%; max-width: 300px; height: 55px; font-size: 1.1rem; border-radius: 15px; border: 1px solid rgba(255,255,255,0.2);">
-                        فتح النظام الآمن <i class="fas fa-key"></i>
-                    </button>
-                </div>
-
-                <div id="loader-area" style="display: none; margin-top: 2rem;">
-                    <div class="splash-loader">
-                        <div class="loader-bar"></div>
-                    </div>
-                    <p class="splash-welcome">مرحباً بك، أيها المعلم.. جاري تحضير مملكتك</p>
-                </div>
-            </div>
-        </div>
-    </div>
     <div class="sidebar-overlay" onclick="toggleMobileSidebar()" id="sidebar-overlay"></div>
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
@@ -1293,8 +1258,55 @@
 
         <!-- ID Cards / Print Codes Section -->
         <section id="idcards-section" style="display:none;" class="fade-in">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
                 <h2 style="font-weight: 700;">طباعة بطاقات التعريف والأكواد 🪪</h2>
+
+                <div
+                    style="display: flex; flex-direction: column; gap: 1rem; background: white; padding: 1.5rem; border-radius: 16px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); width: 100%;">
+                    <div style="display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
+                        <span style="font-weight: 700; color: var(--primary);"><i class="fas fa-print"></i> نوع
+                            الطباعة:</span>
+                        <select id="print-type-main" class="form-input" style="margin-bottom:0; width: 220px;"
+                            onchange="toggleThermalOptions()">
+                            <option value="normal">ورق عادي (A4) - 10 كروت</option>
+                            <option value="thermal">طابعة كاشير/ملصقات (Thermal)</option>
+                        </select>
+                    </div>
+
+                    <!-- Advanced Thermal Configuration -->
+                    <div id="thermal-config-panel"
+                        style="display: none; border-top: 1px solid #eee; padding-top: 1.5rem; margin-top: 0.5rem;">
+                        <h4 style="margin-bottom: 1rem; color: var(--vibrant-orange);"><i class="fas fa-sliders-h"></i>
+                            ضبط مقاسات الملصق يدوياً:</h4>
+                        <div
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label style="font-size: 0.85rem; font-weight: 700;">العرض (مللي)</label>
+                                <input type="number" id="thermal-w" value="80" class="form-input"
+                                    style="margin-bottom:0;" placeholder="مثلاً: 80">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label style="font-size: 0.85rem; font-weight: 700;">الطول (مللي)</label>
+                                <input type="number" id="thermal-h" value="40" class="form-input"
+                                    style="margin-bottom:0;" placeholder="مثلاً: 40">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label style="font-size: 0.85rem; font-weight: 700;">حجم الخط</label>
+                                <input type="number" id="thermal-font" value="14" class="form-input"
+                                    style="margin-bottom:0;" placeholder="مثلاً: 14">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label style="font-size: 0.85rem; font-weight: 700;">ارتفاع الباركود</label>
+                                <input type="number" id="thermal-barcode-h" value="50" class="form-input"
+                                    style="margin-bottom:0;" placeholder="مثلاً: 50">
+                            </div>
+                        </div>
+                        <p style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted);"><i
+                                class="fas fa-info-circle"></i> يمكنك تعديل هذه القيم حتى تظهر الطباعة بشكل مثالي على
+                            الملصق الخاص بك.</p>
+                    </div>
+                </div>
             </div>
 
             <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
@@ -1333,13 +1345,27 @@
                 </div>
             </div>
 
-            <div class="card"
-                style="margin-top: 2rem; border: 1px dashed var(--border); background: rgba(255,255,255,0.3);">
-                <div style="display: flex; align-items: center; gap: 1rem; color: var(--text-muted);">
-                    <i class="fas fa-info-circle" style="font-size: 1.5rem; color: var(--primary);"></i>
-                    <p>سيتم توليد البطاقات بتنسيق احترافي جاهز للقص، كل صفحة تحتوى على 10 بطاقات مرتبة لسهولة
-                        الاستخدام.
-                    </p>
+            </div>
+            </div>
+
+            <!-- Printer Help/Calibration -->
+            <div
+                style="display: flex; gap: 1rem; margin-bottom: 2rem; background: rgba(79, 70, 229, 0.05); padding: 1rem; border-radius: 12px; border: 1px solid rgba(79, 70, 229, 0.1);">
+                <div style="flex: 1;">
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem;"><i class="fas fa-magic"></i> نصائح للطباعة
+                        الاحترافية:</h4>
+                    <ul style="font-size: 0.85rem; color: var(--text-muted); padding-right: 1.2rem;">
+                        <li>تأكد من اختيار <strong>"بلا هوامش" (None/Zero Margins)</strong> في إعدادات المتصفح.</li>
+                        <li>قم بإلغاء خيار <strong>"الرؤوس والتذييلات" (Headers and Footers)</strong>.</li>
+                        <li>لتحسين الوضوح، اختر <strong>"مقاس 100%" (Scale 100%)</strong>.</li>
+                    </ul>
+                </div>
+                <div style="display: flex; align-items: center;">
+                    <button class="btn"
+                        style="background: white; border: 1px solid var(--primary); color: var(--primary); font-size: 0.9rem;"
+                        onclick="generatePrintCalibration()">
+                        <i class="fas fa-flask"></i> طباعة تجريبية للمعايرة
+                    </button>
                 </div>
             </div>
         </section>
@@ -1874,12 +1900,16 @@
                     </p>
                 </div>
             </div>
-            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
-                <button class="btn btn-primary" style="flex: 1;" onclick="window.print()">
-                    <i class="fas fa-print"></i> طباعة الآن
+            <div style="display: flex; flex-direction: column; gap: 0.8rem; margin-top: 1.5rem;">
+                <button class="btn btn-primary" onclick="window.print()" style="width: 100%;">
+                    <i class="fas fa-print"></i> طباعة عادية (A4)
                 </button>
-                <button class="btn" style="flex: 1; background: var(--bg-light);"
-                    onclick="toggleModal('print-modal', false)">إغلاق</button>
+                <button class="btn" style="width: 100%; background: var(--vibrant-orange); color: white;"
+                    onclick="printCurrentCardThermal()">
+                    <i class="fas fa-receipt"></i> طباعة حرارية (كاشير)
+                </button>
+                <button class="btn" style="width: 100%; background: var(--bg-light);"
+                    onclick="toggleModal('print-modal', false)">إغلاق النافذة</button>
             </div>
         </div>
     </div>
